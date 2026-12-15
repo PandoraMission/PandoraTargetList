@@ -21,11 +21,11 @@
     "numPredefinedStarRois": 9,
     "Planet Name": "TOI-674b",
     "Planet Letter": "b",
-    "Period (days)": 1.977143,
-    "Period Uncertainty (days)": 3e-06,
+    "Period (days)": 1.97716420,
+    "Period Uncertainty (days)": 5.1e-07,
     "Transit Duration (hrs)": 1.1104153,
-    "Transit Epoch (BJD_TDB)": 2458641.404552,
-    "Transit Epoch Uncertainty (days)": 0.000102,
+    "Transit Epoch (BJD_TDB)": 2458862.847755,
+    "Transit Epoch Uncertainty (days)": 8.8e-5,
     "Obs Window (hrs)": 24.0,
     "ROI_coord": [
         [

@@ -21,11 +21,11 @@
     "numPredefinedStarRois": 9,
     "Planet Name": "TOI-3884b",
     "Planet Letter": "b",
-    "Period (days)": 4.5445828,
-    "Period Uncertainty (days)": 9.8e-06,
+    "Period (days)": 4.5445697,
+    "Period Uncertainty (days)": 9.4e-06,
     "Transit Duration (hrs)": 1.6,
-    "Transit Epoch (BJD_TDB)": 2459556.51669,
-    "Transit Epoch Uncertainty (days)": 0.00025,
+    "Transit Epoch (BJD_TDB)": 2459642.86314,
+    "Transit Epoch Uncertainty (days)": 1.2e-4,
     "Obs Window (hrs)": 24.0,
     "ROI_coord": [
         [

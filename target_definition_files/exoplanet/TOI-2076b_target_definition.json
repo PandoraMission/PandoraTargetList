@@ -24,8 +24,8 @@
     "Period (days)": 10.355096,
     "Period Uncertainty (days)": 1.8e-05,
     "Transit Duration (hrs)": 3.2427741,
-    "Transit Epoch (BJD_TDB)": 2458743.744,
-    "Transit Epoch Uncertainty (days)": 0.001,
+    "Transit Epoch (BJD_TDB)": 2458940.4798,
+    "Transit Epoch Uncertainty (days)": 1.1e-3,
     "Obs Window (hrs)": 24,
     "Additional Planets": [
         {

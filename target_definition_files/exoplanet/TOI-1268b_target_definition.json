@@ -24,7 +24,7 @@
     "Period (days)": 8.1577094,
     "Period Uncertainty (days)": 4.5e-06,
     "Transit Duration (hrs)": 4.001,
-    "Transit Epoch (BJD_TDB)": 2458711.7477,
+    "Transit Epoch (BJD_TDB)": 2458711.74770,
     "Transit Epoch Uncertainty (days)": 0.00021,
     "Obs Window (hrs)": 24.0,
     "ROI_coord": [

@@ -21,11 +21,11 @@
     "numPredefinedStarRois": 9,
     "Planet Name": "HAT-P-11b",
     "Planet Letter": "b",
-    "Period (days)": 4.888,
-    "Period Uncertainty (days)": 0.0001,
+    "Period (days)": 4.88780232,
+    "Period Uncertainty (days)": 4.4e-7,
     "Transit Duration (hrs)": 2.35562,
-    "Transit Epoch (BJD_TDB)": 2454957.8132067,
-    "Transit Epoch Uncertainty (days)": 5.2500000000000006e-06,
+    "Transit Epoch (BJD_TDB)": 2457631.44091,
+    "Transit Epoch Uncertainty (days)": 1.4e-4,
     "Obs Window (hrs)": 24.0,
     "Additional Planets": [
         {
