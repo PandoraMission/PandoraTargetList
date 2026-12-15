@@ -257,6 +257,8 @@ class Target(object):
             Additional keyword arguments passed to underlying methods. Supported keys include:
                 - obs_window: Observation window to use.
                 - detector: Detector to use.
+                - calculate_settings: If True, calculate instrument settings
+                  instead of using their defaults.
                 - explicit: If True, save with explicit file naming.
 
         """
@@ -264,7 +266,11 @@ class Target(object):
         params_args = {
             k: kwargs[k] for k in ["obs_window", "offline"] if k in kwargs
         }
-        inst_args = {k: kwargs[k] for k in ["detector"] if k in kwargs}
+        inst_args = {
+            k: kwargs[k]
+            for k in ["detector", "calculate_settings"]
+            if k in kwargs
+        }
         save_args = {k: kwargs[k] for k in ["explicit"] if k in kwargs}
 
         # Fetch any system params
@@ -351,162 +357,195 @@ class Target(object):
             )
 
     def get_instrument_settings(
-        self, detector=["VISDA", "NIRDA"], overwrite=False, verbose=False
+        self,
+        detector=["VISDA", "NIRDA"],
+        overwrite=False,
+        verbose=False,
+        calculate_settings=False,
     ):
-        """Function to determine best instrument config settings."""
+        """Set default instrument settings or calculate them when requested.
+
+        Parameters
+        ----------
+        detector : list, optional
+            Detectors to update. Defaults to both VISDA and NIRDA.
+        overwrite : bool, optional
+            If True, replace existing settings. Defaults to False.
+        verbose : bool, optional
+            If True, print progress messages. Defaults to False.
+        calculate_settings : bool, optional
+            If True, calculate settings from target parameters instead of
+            using the defaults ``coadd_50`` and ``fowler_4``.
+            Defaults to False.
+        """
         if "VISDA" in detector and (
             check_key_for_nan(self.info, "VDA Setting") or overwrite
         ):
-            # Put in a check for Bmag
-            if check_key_for_nan(self.info, "Bmag"):
-                raise ValueError(
-                    "Bmag is necessary for an accurate VDA Setting"
+            if not calculate_settings:
+                self.info.update({"VDA Setting": "coadd_50"})
+            else:
+                # Put in a check for Bmag
+                if check_key_for_nan(self.info, "Bmag"):
+                    raise ValueError(
+                        "Bmag is necessary for an accurate VDA Setting"
+                    )
+
+                # Load in VDA PSF
+                vda_psf = load_psf_model("VISDA")
+                if verbose:
+                    print("Loaded VDA PSF model!")
+
+                # Read in potential VDA readout schemes
+                with open(
+                    TARGDEFDIR + "vda_readout_schemes.json", "r"
+                ) as file:
+                    vda_schemes = json.load(file)
+                vda_keys = vda_schemes["data"]["IncludedMnemonics"]
+
+                VDA = psat.VisibleDetector()
+
+                f = VDA.mag_to_flux(self.info["Bmag"])
+                counts = (f).to(u.electron / u.second).value
+
+                roiscene = ppsf.ROIScene(
+                    locations=np.array([[0, 0]]),
+                    psf=vda_psf,
+                    shape=VDA.shape,
+                    corner=(-VDA.shape[0] // 2, -VDA.shape[1] // 2),
+                    ROI_size=(50, 50),
+                    ROI_corners=[(999, 999)],
+                    nROIs=1,
                 )
 
-            # Load in VDA PSF
-            vda_psf = load_psf_model("VISDA")
-            if verbose:
-                print("Loaded VDA PSF model!")
+                saturation_counts = 45000
+                max_pix = 0
+                instrument_set = vda_keys[0]
+                for key in vda_keys:
+                    integration_time = VDA.integration_time
 
-            # Read in potential VDA readout schemes
-            with open(TARGDEFDIR + "vda_readout_schemes.json", "r") as file:
-                vda_schemes = json.load(file)
-            vda_keys = vda_schemes["data"]["IncludedMnemonics"]
+                    src_flux = (
+                        (counts * u.electron / u.second) * integration_time
+                    ).value.astype(int)
+                    data = roiscene.model(np.array([src_flux]))
+                    data += VDA.background_rate.value
 
-            VDA = psat.VisibleDetector()
+                    max_pix = np.max(data[0][0])
 
-            f = VDA.mag_to_flux(self.info["Bmag"])
-            counts = (f).to(u.electron / u.second).value
+                    if max_pix < saturation_counts:
+                        instrument_set = key
+                    else:
+                        break
 
-            roiscene = ppsf.ROIScene(
-                locations=np.array([[0, 0]]),
-                psf=vda_psf,
-                shape=VDA.shape,
-                corner=(-VDA.shape[0] // 2, -VDA.shape[1] // 2),
-                ROI_size=(50, 50),
-                ROI_corners=[(999, 999)],
-                nROIs=1,
-            )
-
-            saturation_counts = 45000
-            max_pix = 0
-            instrument_set = vda_keys[0]
-            for key in vda_keys:
-                integration_time = VDA.integration_time
-
-                src_flux = (
-                    (counts * u.electron / u.second) * integration_time
-                ).value.astype(int)
-                data = roiscene.model(np.array([src_flux]))
-                data += VDA.background_rate.value
-
-                max_pix = np.max(data[0][0])
-
-                if max_pix < saturation_counts:
-                    instrument_set = key
-                else:
-                    break
-
-            self.info.update({"VDA Setting": instrument_set})
+                self.info.update({"VDA Setting": instrument_set})
 
         if "NIRDA" in detector and (
             check_key_for_nan(self.info, "NIRDA Setting") or overwrite
         ):
-            # Put in a check for Jmag and Teff
-            if check_key_for_nan(self.info, "Jmag") or check_key_for_nan(
-                self.info, "Teff (K)"
-            ):
-                raise ValueError(
-                    "Jmag and Teff are necessary for an accurate NIRDA Setting"
-                )
-            if check_key_for_nan(self.info, "logg"):
-                logg = 4.5
+            if not calculate_settings:
+                self.info.update({"NIRDA Setting": "fowler_4"})
             else:
-                logg = self.info["logg"]
-
-            # Load in NIRDA PSF model
-            nirda_psf = load_psf_model("NIRDA")
-            if verbose:
-                print("Loaded NIRDA PSF model!")
-
-            nirda_psf = nirda_psf.freeze_dimension(
-                row=0 * u.pixel, column=0 * u.pixel
-            )
-            with open(TARGDEFDIR + "nirda_readout_schemes.json", "r") as file:
-                nirda_schemes = json.load(file)
-            nirda_keys = nirda_schemes["data"]["IncludedMnemonics"]
-
-            NIRDA = psat.NIRDetector()
-            integration_time = NIRDA.frame_time()
-
-            k = nirda_psf.trace_sensitivity.value > (
-                nirda_psf.trace_sensitivity.max().value * 1e-6
-            )
-            nirda_wavelengths = nirda_psf.trace_wavelength[k]
-
-            NIRDA_trace = ppsf.TraceScene(
-                np.array([[300, 40]]),
-                psf=nirda_psf,
-                shape=NIRDA.subarray_size,
-                corner=(0, 0),
-                wavelength=nirda_wavelengths,
-                # wav_bin=1,
-            )
-
-            spectra = np.zeros((1, nirda_wavelengths.shape[0]))
-            wav, spec = psat.phoenix.get_phoenix_model(
-                teff=self.info["Teff (K)"], logg=logg, jmag=self.info["Jmag"]
-            )
-            spectra[0, :] = nirda_psf.integrate_spectrum(
-                wav, spec, nirda_wavelengths
-            )
-            spectra = spectra * u.electron / u.s
-
-            saturation_counts = 80000
-            max_pix = 0
-            instrument_set = nirda_keys[0]
-            for key in nirda_keys:
-                nreads = nirda_schemes["data"][key]["FramesPerIntegration"]
-
-                integration_info = psim.utils.get_integrations(
-                    SC_Resets1=nirda_schemes["data"][key]["SC_Resets1"],
-                    SC_Resets2=nirda_schemes["data"][key]["SC_Resets2"],
-                    SC_DropFrames1=nirda_schemes["data"][key][
-                        "SC_DropFrames1"
-                    ],
-                    SC_DropFrames2=nirda_schemes["data"][key][
-                        "SC_DropFrames2"
-                    ],
-                    SC_DropFrames3=nirda_schemes["data"][key][
-                        "SC_DropFrames3"
-                    ],
-                    SC_ReadFrames=nirda_schemes["data"][key]["SC_ReadFrames"],
-                    SC_Groups=nirda_schemes["data"][key]["SC_Groups"],
-                    SC_Integrations=1,
-                )
-                integration_arrays = [
-                    np.hstack(idx) for idx in integration_info
-                ]
-                resets = np.hstack(integration_arrays) != 1
-
-                source_flux = (
-                    spectra.T[:, :, None]
-                    * np.ones(nreads)[None, None, :]
-                    * integration_time
-                    * resets.astype(float)
-                )
-
-                data = NIRDA_trace.model(source_flux)
-                data += 8 * u.electron
-
-                max_pix = np.max(np.cumsum(data, axis=0)[-1])
-
-                if max_pix.value < saturation_counts:
-                    instrument_set = key
+                # Put in a check for Jmag and Teff
+                if check_key_for_nan(self.info, "Jmag") or check_key_for_nan(
+                    self.info, "Teff (K)"
+                ):
+                    raise ValueError(
+                        "Jmag and Teff are necessary for an accurate "
+                        "NIRDA Setting"
+                    )
+                if check_key_for_nan(self.info, "logg"):
+                    logg = 4.5
                 else:
-                    break
+                    logg = self.info["logg"]
 
-            self.info.update({"NIRDA Setting": instrument_set})
+                # Load in NIRDA PSF model
+                nirda_psf = load_psf_model("NIRDA")
+                if verbose:
+                    print("Loaded NIRDA PSF model!")
+
+                nirda_psf = nirda_psf.freeze_dimension(
+                    row=0 * u.pixel, column=0 * u.pixel
+                )
+                with open(
+                    TARGDEFDIR + "nirda_readout_schemes.json", "r"
+                ) as file:
+                    nirda_schemes = json.load(file)
+                nirda_keys = nirda_schemes["data"]["IncludedMnemonics"]
+
+                NIRDA = psat.NIRDetector()
+                integration_time = NIRDA.frame_time()
+
+                k = nirda_psf.trace_sensitivity.value > (
+                    nirda_psf.trace_sensitivity.max().value * 1e-6
+                )
+                nirda_wavelengths = nirda_psf.trace_wavelength[k]
+
+                NIRDA_trace = ppsf.TraceScene(
+                    np.array([[300, 40]]),
+                    psf=nirda_psf,
+                    shape=NIRDA.subarray_size,
+                    corner=(0, 0),
+                    wavelength=nirda_wavelengths,
+                    # wav_bin=1,
+                )
+
+                spectra = np.zeros((1, nirda_wavelengths.shape[0]))
+                wav, spec = psat.phoenix.get_phoenix_model(
+                    teff=self.info["Teff (K)"],
+                    logg=logg,
+                    jmag=self.info["Jmag"],
+                )
+                spectra[0, :] = nirda_psf.integrate_spectrum(
+                    wav, spec, nirda_wavelengths
+                )
+                spectra = spectra * u.electron / u.s
+
+                saturation_counts = 80000
+                max_pix = 0
+                instrument_set = nirda_keys[0]
+                for key in nirda_keys:
+                    nreads = nirda_schemes["data"][key]["FramesPerIntegration"]
+
+                    integration_info = psim.utils.get_integrations(
+                        SC_Resets1=nirda_schemes["data"][key]["SC_Resets1"],
+                        SC_Resets2=nirda_schemes["data"][key]["SC_Resets2"],
+                        SC_DropFrames1=nirda_schemes["data"][key][
+                            "SC_DropFrames1"
+                        ],
+                        SC_DropFrames2=nirda_schemes["data"][key][
+                            "SC_DropFrames2"
+                        ],
+                        SC_DropFrames3=nirda_schemes["data"][key][
+                            "SC_DropFrames3"
+                        ],
+                        SC_ReadFrames=nirda_schemes["data"][key][
+                            "SC_ReadFrames"
+                        ],
+                        SC_Groups=nirda_schemes["data"][key]["SC_Groups"],
+                        SC_Integrations=1,
+                    )
+                    integration_arrays = [
+                        np.hstack(idx) for idx in integration_info
+                    ]
+                    resets = np.hstack(integration_arrays) != 1
+
+                    source_flux = (
+                        spectra.T[:, :, None]
+                        * np.ones(nreads)[None, None, :]
+                        * integration_time
+                        * resets.astype(float)
+                    )
+
+                    data = NIRDA_trace.model(source_flux)
+                    data += 8 * u.electron
+
+                    max_pix = np.max(np.cumsum(data, axis=0)[-1])
+
+                    if max_pix.value < saturation_counts:
+                        instrument_set = key
+                    else:
+                        break
+
+                self.info.update({"NIRDA Setting": instrument_set})
 
     def get_rois(self, overwrite=False):
         """Function for fetching ROI parameters."""
