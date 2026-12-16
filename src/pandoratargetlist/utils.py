@@ -9,7 +9,6 @@ from astropy.time import Time
 import exoscraper as xos
 import pandorapsf as ppsf
 
-
 star_keys = [
     "RA",
     "DEC",
