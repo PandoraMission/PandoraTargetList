@@ -1,13 +1,13 @@
 # A collection of useful utility functions for the target definition file generation/maintenance
 
-from functools import lru_cache
+# Standard library
 import math
+from functools import lru_cache
 
+# Third-party
+import exoscraper as xos
 import numpy as np
 from astropy.time import Time
-
-import exoscraper as xos
-import pandorapsf as ppsf
 
 star_keys = [
     "RA",
@@ -153,6 +153,9 @@ def check_key_for_nan(input_dict, key):
 
 @lru_cache()
 def load_psf_model(detector: str):
+    # Third-party
+    import pandorapsf as ppsf
+
     return ppsf.PSF.from_name(detector)
 
 

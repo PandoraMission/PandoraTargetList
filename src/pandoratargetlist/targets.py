@@ -1,29 +1,28 @@
 # Functions to make target definition JSON files
 
-import os
-import json
+# Standard library
 import difflib
+import json
+import os
 import re
-from collections import OrderedDict
 import warnings
+from collections import OrderedDict
 
+# Third-party
+import astropy.units as u
 import numpy as np
 from astropy.time import Time
-import astropy.units as u
 
-import pandorasim as psim
-import pandorasat as psat
-import pandorapsf as ppsf
-
-from pandoratargetlist import __version__, TARGDEFDIR  # , VDA_PSF, NIRDA_PSF
+# First-party/Local
+from pandoratargetlist import TARGDEFDIR, __version__  # , VDA_PSF, NIRDA_PSF
 from .utils import (
-    star_keys,
-    pl_keys,
-    query_params,
     check_key_for_nan,
-    load_psf_model,
     estimate_transit_duration,
     is_nan_or_none,
+    load_psf_model,
+    pl_keys,
+    query_params,
+    star_keys,
 )
 
 
@@ -384,6 +383,10 @@ class Target(object):
             if not calculate_settings:
                 self.info.update({"VDA Setting": "coadd_50"})
             else:
+                # Third-party
+                import pandorapsf as ppsf
+                import pandorasat as psat
+
                 # Put in a check for Bmag
                 if check_key_for_nan(self.info, "Bmag"):
                     raise ValueError(
@@ -444,6 +447,11 @@ class Target(object):
             if not calculate_settings:
                 self.info.update({"NIRDA Setting": "fowler_4"})
             else:
+                # Third-party
+                import pandorapsf as ppsf
+                import pandorasat as psat
+                import pandorasim as psim
+
                 # Put in a check for Jmag and Teff
                 if check_key_for_nan(self.info, "Jmag") or check_key_for_nan(
                     self.info, "Teff (K)"
