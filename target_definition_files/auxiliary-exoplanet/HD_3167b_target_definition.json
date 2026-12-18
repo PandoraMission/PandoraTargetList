@@ -17,8 +17,8 @@
     "logg": 4.47,
     "VDA Setting": "coadd_50",
     "NIRDA Setting": "samp_4_6",
-    "StarRoiDetMethod": 2,
-    "numPredefinedStarRois": 0,
+    "StarRoiDetMethod": 1,
+    "numPredefinedStarRois": 9,
     "Planet Name": "HD_3167b",
     "Planet Letter": "b",
     "Period (days)": 0.959641,
@@ -26,7 +26,7 @@
     "Transit Duration (hrs)": 1.609,
     "Transit Epoch (BJD_TDB)": 2457394.37454,
     "Transit Epoch Uncertainty (days)": 0.00043,
-    "Obs Window (hrs)": 6.0,
+    "Obs Window (hrs)": 12.0,
     "Additional Planets": [
         {
             "Planet Letter": "c",
@@ -53,5 +53,44 @@
             "Transit Epoch Uncertainty (days)": 2.67
         }
     ],
-    "Program": "Volcanic-Atmospheres"
+    "Program": "Volcanic-Atmospheres",
+    "ROI_coord": [
+        [
+            8.740478240314019,
+            4.380192084180517
+        ],
+        [
+            8.717430671053759,
+            4.428703223743688
+        ],
+        [
+            8.755153920651658,
+            4.263169767431818
+        ],
+        [
+            8.724627571362356,
+            4.4081239444115
+        ],
+        [
+            8.678048692419017,
+            4.393978396704995
+        ],
+        [
+            8.85039194223075,
+            4.3269646516821005
+        ],
+        [
+            8.628992925996133,
+            4.324284025020103
+        ],
+        [
+            8.770833934659947,
+            4.505595051125754
+        ],
+        [
+            8.870027975140017,
+            4.388611866224959
+        ]
+    ],
+    "ROI_coord_epoch": "J2026.5"
 }

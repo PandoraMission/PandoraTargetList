@@ -1,8 +1,6 @@
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 # Standard library
 import os  # noqa
-
-import pandorapsf as ppsf  # noqa
 
 PACKAGEDIR = os.path.abspath(os.path.dirname(__file__))
 HOMEDIR = "/".join(PACKAGEDIR.split("/")[:-2]) + "/"

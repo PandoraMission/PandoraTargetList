@@ -17,8 +17,8 @@
     "logg": 4.59877,
     "VDA Setting": "coadd_50",
     "NIRDA Setting": "samp_4_6",
-    "StarRoiDetMethod": 2,
-    "numPredefinedStarRois": 0,
+    "StarRoiDetMethod": 1,
+    "numPredefinedStarRois": 9,
     "Planet Name": "TOI-1027b",
     "Planet Letter": "b",
     "Period (days)": 5.0113292,
@@ -26,7 +26,7 @@
     "Transit Duration (hrs)": 1.024,
     "Transit Epoch (BJD_TDB)": 2460032.573,
     "Transit Epoch Uncertainty (days)": 0.0025669,
-    "Obs Window (hrs)": 6.0,
+    "Obs Window (hrs)": 12.0,
     "Additional Planets": [
         {
             "Planet Letter": "c",
@@ -45,5 +45,44 @@
             "Transit Epoch Uncertainty (days)": 0.001451
         }
     ],
-    "Program": "Robby-Planets"
+    "Program": "Robby-Planets",
+    "ROI_coord": [
+        [
+            167.1329663504212,
+            -29.65309498106236
+        ],
+        [
+            167.16595841124308,
+            -29.74745652049162
+        ],
+        [
+            167.12764326429948,
+            -29.691158773108217
+        ],
+        [
+            167.10917048916852,
+            -29.747295446775624
+        ],
+        [
+            167.05058973177378,
+            -29.665845476243607
+        ],
+        [
+            167.06032722117814,
+            -29.680594463876776
+        ],
+        [
+            167.09797002072852,
+            -29.63299821314615
+        ],
+        [
+            167.1850792028625,
+            -29.733582487058438
+        ],
+        [
+            167.2106925133597,
+            -29.748879940248965
+        ]
+    ],
+    "ROI_coord_epoch": "J2026.5"
 }

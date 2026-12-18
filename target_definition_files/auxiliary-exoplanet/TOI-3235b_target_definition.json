@@ -17,8 +17,8 @@
     "logg": 4.8976,
     "VDA Setting": "coadd_50",
     "NIRDA Setting": "samp_4_6",
-    "StarRoiDetMethod": 2,
-    "numPredefinedStarRois": 0,
+    "StarRoiDetMethod": 1,
+    "numPredefinedStarRois": 9,
     "Planet Name": "TOI-3235b",
     "Planet Letter": "b",
     "Period (days)": 2.59261842,
@@ -26,6 +26,45 @@
     "Transit Duration (hrs)": 1.48,
     "Transit Epoch (BJD_TDB)": 2459690.00173,
     "Transit Epoch Uncertainty (days)": 4.5e-05,
-    "Obs Window (hrs)": 3.0,
-    "Program": "GEMS-Targets"
+    "Obs Window (hrs)": 12.0,
+    "Program": "GEMS-Targets",
+    "ROI_coord": [
+        [
+            207.4730982733732,
+            -46.0667102353533
+        ],
+        [
+            207.38135855288752,
+            -46.08746017737892
+        ],
+        [
+            207.4884221095429,
+            -46.002441056122024
+        ],
+        [
+            207.60002389445106,
+            -46.125417919204395
+        ],
+        [
+            207.61761216219404,
+            -46.07682946335045
+        ],
+        [
+            207.52824054690763,
+            -45.96303231036475
+        ],
+        [
+            207.4103158473547,
+            -46.03841488340352
+        ],
+        [
+            207.5716552806532,
+            -46.08172819145158
+        ],
+        [
+            207.41335446601806,
+            -46.11688047028848
+        ]
+    ],
+    "ROI_coord_epoch": "J2026.5"
 }

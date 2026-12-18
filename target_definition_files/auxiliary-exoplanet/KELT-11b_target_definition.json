@@ -17,8 +17,8 @@
     "logg": 3.7,
     "VDA Setting": "coadd_50",
     "NIRDA Setting": "samp_4_3",
-    "StarRoiDetMethod": 2,
-    "numPredefinedStarRois": 0,
+    "StarRoiDetMethod": 1,
+    "numPredefinedStarRois": 9,
     "Planet Name": "KELT-11b",
     "Planet Letter": "b",
     "Period (days)": 4.73620865,
@@ -27,5 +27,44 @@
     "Transit Epoch (BJD_TDB)": 2455498.95898,
     "Transit Epoch Uncertainty (days)": 0.00178,
     "Obs Window (hrs)": 24.0,
-    "Program": "Inflated-Planets"
+    "Program": "Inflated-Planets",
+    "ROI_coord": [
+        [
+            161.70666022861275,
+            -9.399604314587094
+        ],
+        [
+            161.82607419214415,
+            -9.373056696791659
+        ],
+        [
+            161.68060539146455,
+            -9.368151804076001
+        ],
+        [
+            161.74362660947358,
+            -9.44079547744254
+        ],
+        [
+            161.6339193463364,
+            -9.506906611153507
+        ],
+        [
+            161.6799818647014,
+            -9.514119316895597
+        ],
+        [
+            161.7370990321436,
+            -9.389347094882767
+        ],
+        [
+            161.7689273435223,
+            -9.301298796920031
+        ],
+        [
+            161.66674560895805,
+            -9.472285857575194
+        ]
+    ],
+    "ROI_coord_epoch": "J2026.5"
 }
