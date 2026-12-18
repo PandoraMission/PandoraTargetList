@@ -1,0 +1,40 @@
+{
+    "Time Created": "2025-12-22 22:34:10",
+    "Version": "1.0.0",
+    "Author": "Ben Hord",
+    "Time Updated": "2025-12-29 22:04:00",
+    "Star Name": "K2-232",
+    "Primary Target": 0,
+    "RA": 73.76682896750972,
+    "DEC": 18.654296206614674,
+    "Coordinate Epoch": "J2016.0",
+    "pm_RA": 62.0635,
+    "pm_DEC": -48.2449,
+    "Jmag": 8.739,
+    "Gmag": 9.744289,
+    "Bmag": 10.047263,
+    "Teff (K)": 6015.175,
+    "logg": 4.3013,
+    "VDA Setting": "coadd_50",
+    "NIRDA Setting": "samp_4_6",
+    "StarRoiDetMethod": 1,
+    "numPredefinedStarRois": 9,
+    "Planet Name": "K2-232b",
+    "Planet Letter": "b",
+    "Period (days)": 11.16844233,
+    "Period Uncertainty (days)": 6.6e-07,
+    "Transit Duration (hrs)": 5.0186,
+    "Transit Epoch (BJD_TDB)": 2458160.403851,
+    "Transit Epoch Uncertainty (days)": 3.9e-5,
+    "Obs Window (hrs)": 16.0,
+    "Additional Planets": [
+        {
+            "Planet Letter": "c",
+            "Period (days)": 1950,
+            "Period Uncertainty (days)": 140,
+            "Transit Duration (hrs)": NaN,
+            "Transit Epoch (BJD_TDB)": 2458786,
+            "Transit Epoch Uncertainty (days)": 63
+        }
+    ]
+}
