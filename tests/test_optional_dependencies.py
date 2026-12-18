@@ -9,7 +9,14 @@ def test_default_instrument_settings_without_optional_pandora_packages():
     script = """
 import builtins
 
-blocked = {"pandorasim", "pandorasat", "pandorapsf", "pandoraref"}
+blocked = {
+    "pandorasim",
+    "pandorasat",
+    "pandorapsf",
+    "pandoraref",
+    "exoscraper",
+    "batman",
+}
 original_import = builtins.__import__
 
 
