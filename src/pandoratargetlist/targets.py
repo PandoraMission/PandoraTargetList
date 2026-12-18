@@ -15,6 +15,7 @@ from astropy.time import Time
 
 # First-party/Local
 from pandoratargetlist import TARGDEFDIR, __version__  # , VDA_PSF, NIRDA_PSF
+from .rois import select_roi_coordinates
 from .utils import (
     check_key_for_nan,
     estimate_transit_duration,
@@ -183,17 +184,16 @@ class Target(object):
                 "NIRDA Setting",
                 "StarRoiDetMethod",
                 "numPredefinedStarRois",
+                "ROI_coord_epoch",
+                "ROI_coord",
             ]
         )
         addl_planet_keys = ["Additional Planets"]
-        roi_sel_keys = ["ROI_coord_epoch", "ROI_coord"]
 
         if "exoplanet" in self.category:
             keys = keys + pl_keys
             if "Additional Planets" in info.keys():
                 keys = keys + addl_planet_keys
-        if "primary" in self.category:
-            keys = keys + roi_sel_keys
 
         reordered_info = OrderedDict()
         for key in keys:
@@ -383,15 +383,15 @@ class Target(object):
             if not calculate_settings:
                 self.info.update({"VDA Setting": "coadd_50"})
             else:
-                # Third-party
-                import pandorapsf as ppsf
-                import pandorasat as psat
-
                 # Put in a check for Bmag
                 if check_key_for_nan(self.info, "Bmag"):
                     raise ValueError(
                         "Bmag is necessary for an accurate VDA Setting"
                     )
+
+                # Third-party
+                import pandorapsf as ppsf
+                import pandorasat as psat
 
                 # Load in VDA PSF
                 vda_psf = load_psf_model("VISDA")
@@ -447,11 +447,6 @@ class Target(object):
             if not calculate_settings:
                 self.info.update({"NIRDA Setting": "fowler_4"})
             else:
-                # Third-party
-                import pandorapsf as ppsf
-                import pandorasat as psat
-                import pandorasim as psim
-
                 # Put in a check for Jmag and Teff
                 if check_key_for_nan(self.info, "Jmag") or check_key_for_nan(
                     self.info, "Teff (K)"
@@ -460,6 +455,12 @@ class Target(object):
                         "Jmag and Teff are necessary for an accurate "
                         "NIRDA Setting"
                     )
+
+                # Third-party
+                import pandorapsf as ppsf
+                import pandorasat as psat
+                import pandorasim as psim
+
                 if check_key_for_nan(self.info, "logg"):
                     logg = 4.5
                 else:
@@ -556,53 +557,70 @@ class Target(object):
                 self.info.update({"NIRDA Setting": instrument_set})
 
     def get_rois(self, overwrite=False):
-        """Function for fetching ROI parameters."""
-        # This will likely be a work in progress
-        keys = ["StarRoiDetMethod", "numPredefinedStarRois"]
-        if "primary" in self.category:
-            keys = keys + ["ROI_coord_epoch", "ROI_coord"]
+        """Select or validate ROI coordinates and enforce predefined ROI fields."""
+        if overwrite or not self._has_valid_rois():
+            roi_coords, roi_epoch = select_roi_coordinates(
+                ra=self.info.get("RA"),
+                dec=self.info.get("DEC"),
+                pm_ra=self.info.get("pm_RA"),
+                pm_dec=self.info.get("pm_DEC"),
+                coordinate_epoch=self.info.get("Coordinate Epoch"),
+            )
+        else:
+            roi_coords = self.info["ROI_coord"]
+            roi_epoch = self.info["ROI_coord_epoch"]
 
-        for key in keys[:-1]:
-            nan_flag = check_key_for_nan(self.info, key)
-            if nan_flag:
-                break
+        if not self._valid_roi_coordinates(roi_coords):
+            raise ValueError(
+                "ROI selection must return at least one valid coordinate pair."
+            )
+        if not self._valid_roi_epoch(roi_epoch):
+            raise ValueError("ROI selection must return a valid ROI epoch.")
 
-        if "ROI_coord" in keys and nan_flag is False:
-            for sublist in self.info["ROI_coord"]:
-                for element in sublist:
-                    if isinstance(element, (int, float)) and np.isnan(element):
-                        nan_flag = True
+        self.info.update(
+            {
+                "StarRoiDetMethod": 1,
+                "numPredefinedStarRois": len(roi_coords),
+                "ROI_coord_epoch": roi_epoch,
+                "ROI_coord": roi_coords,
+            }
+        )
 
-        if nan_flag or overwrite is True:
-            # Placeholders for later when ROI selection is fixed
-            if "primary" in self.category:
-                # Fix coords for now to something just randomly around target
-                # Something about calculating ROIs and numROIs
-                update_dict = {
-                    "StarRoiDetMethod": 1,
-                    "numPredefinedStarRois": 1,
-                    "ROI_coord_epoch": "J2016.0",
-                    "ROI_coord": [[]],
-                }
-            else:
-                update_dict = {
-                    "StarRoiDetMethod": 2,
-                    "numPredefinedStarRois": 0,
-                }
+    def _has_valid_rois(self):
+        """Check that the existing coordinates and epoch can be retained."""
+        return self._valid_roi_coordinates(
+            self.info.get("ROI_coord")
+        ) and self._valid_roi_epoch(self.info.get("ROI_coord_epoch"))
 
-            if overwrite is False:
-                for key in keys:
-                    if key in self.info.keys() and check_key_for_nan(
-                        self.info, key
-                    ):
-                        self.info[key] = update_dict[key]
-            else:
-                self.info.update(update_dict)
+    @staticmethod
+    def _valid_roi_coordinates(coords):
+        if not isinstance(coords, list) or not 1 <= len(coords) <= 9:
+            return False
 
-                # also need to add in ROI_coord_epoch and ROI_coord to process keys func
+        return not any(
+            not isinstance(coord, (list, tuple))
+            or len(coord) != 2
+            or any(
+                not isinstance(value, (int, float, np.number))
+                or not np.isfinite(value)
+                for value in coord
+            )
+            for coord in coords
+        )
+
+    @staticmethod
+    def _valid_roi_epoch(epoch):
+        if not isinstance(epoch, str) or not epoch.startswith("J"):
+            return False
+        try:
+            return np.isfinite(float(epoch[1:]))
+        except ValueError:
+            return False
 
     def save(self, explicit=False, overwrite=False, verbose=False):
         """Function to save the target definition file."""
+        self.get_rois()
+
         # Check if category's directory exists. If not, make it.
         if not os.path.exists(self.dirpath):
             os.makedirs(self.dirpath)
