@@ -5,7 +5,7 @@ August 13, 2026
 
 `pandoratargetlist` is the repository containing information about targets to be observed by NASA's Pandora SmallSat mission. Information about individual targets can be found in the `target_definition_files` directory where all of the targets are sorted by their observation category. A tutorial on how to view, edit, and interact with all of the target definition files can be found in the `tutorial.ipynb` notebook in the `docs` directory.
 
-The Pandora instrument integrations are optional and supported on Python versions below 3.13. Install the `pandora` extra (`pip install pandoratargetlist[pandora]`) to calculate instrument settings; default instrument settings do not require this extra. `exoscraper` is installed by default for catalog queries and can also be found [here](https://github.com/PandoraMission/exoscraper).
+`pandoratargetlist` supports Python >=3.11,<3.14. The Pandora instrument integrations are optional and supported on Python versions below 3.13. Install the `pandora` extra (`pip install pandoratargetlist[pandora]`) to calculate instrument settings; default instrument settings do not require this extra. `exoscraper` is installed by default for catalog queries and can also be found [here](https://github.com/PandoraMission/exoscraper).
 
 ``pandora_targets.csv`` contains a list of targets that fall within the parameters for the Pandora mission. Current parameters are:
 
