@@ -5,7 +5,6 @@ import math
 from functools import lru_cache
 
 # Third-party
-import exoscraper as xos
 import numpy as np
 from astropy.time import Time
 
@@ -65,6 +64,9 @@ def query_params(name, category, return_query=False, **kwargs):
         If `return_query` is True, returns a tuple of the output dictionary and
         the raw result.
     """
+    # Third-party
+    import exoscraper as xos
+
     name = name.replace("_", " ")
     name = name.replace("DR3", "Gaia DR3")
 
